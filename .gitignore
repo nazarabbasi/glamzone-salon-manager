@@ -1,0 +1,47 @@
+# Dependencies & build output
+node_modules/
+out/
+dist/
+release/
+coverage/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Databases and backups — real customer/financial data must never be committed.
+# (Production data lives in %APPDATA%, but guard against stray copies too.)
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.bak
+backups/
+
+# Secrets & local environment
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# Fingerprint matcher build output (made by scripts/biometrics-setup.mjs; never committed).
+# Only resources/biometrics/src/ is source. No fingerprint data is ever stored in the project.
+resources/biometrics/lib/
+resources/biometrics/build/
+resources/biometrics/runtime/
+resources/biometrics/licenses/
+resources/biometrics/manifest.json

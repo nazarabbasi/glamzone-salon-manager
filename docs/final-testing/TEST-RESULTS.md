@@ -1,0 +1,472 @@
+# Complete list of automated tests: final run
+
+**Run:** `npm test`, 23 November 2026, release 1.0.0 with Admin phone search (log: `E:/Glamzone/TestData/final-run/run10-adminphone.log`).
+
+**Result (26 Nov 2026, final modifications):** **415 passed, 0 failed** (`run11-tasks12.log`); the 16 new tests are in `finalModifications.test.mjs`. The list below is the 23 Nov run of 399 tests.
+
+**Result (23 Nov 2026):** 399 tests in 63 groups: **399 passed, 0 failed**.
+
+Each line is one test. ✔ = passed, ✖ = failed. Indented lines belong to the group above them.
+
+- **Activity Log**
+  - ✔ every Activity Log route is Super Admin only; Admin is refused and the attempt is recorded
+  - ✔ there is no way to edit or delete activity through the app
+  - ✔ records are described in plain English with item references
+  - ✔ a record shows its details in readable form
+  - ✔ filters: category, user, no signed-in user, search, dates; with paging and counts
+  - ✔ passwords, hashes, recovery keys and tokens never appear in the log, details or CSV
+  - ✔ CSV export: follows the filters, Pakistan time, every column, recorded in the log
+  - ✔ CSV cells cannot run as spreadsheet formulas
+  - ✔ verification: an untouched log passes, and the check is recorded
+- **fingerprint chain detects tampering**
+  - ✔ a changed record is reported with its record number
+  - ✔ a changed record whose fingerprint was also recomputed still breaks the next link
+  - ✔ a removed record in the middle is reported as missing
+  - ✔ removing the newest records is detected
+  - ✔ a record added outside Glamzone is detected
+  - ✔ reordered records are detected at the exact positions
+  - ✔ removing the chain start is reported
+  - ✔ new records keep the gap visible instead of hiding a removal
+- **upgrading a database that already has activity history**
+  - ✔ existing records are kept exactly as they were and covered by the chain start
+  - ✔ changes to records from before the chain are located to their block
+- **application start and updates**
+  - ✔ start-ups and version changes are recorded, and stay chained
+- **migration 012: database rules**
+  - ✔ punches, corrections and schedules cannot be changed or deleted
+  - ✔ at most two fingers per employee; enrolments and consent are history (removal / withdrawal only)
+  - ✔ the database never holds a template — only an opaque reference
+- **working day, check-in / check-out, lateness, corrections**
+  - ✔ the working day starts at 04:00 Pakistan time (configurable)
+  - ✔ first punch = check-in, later = check-out, repeats within 2 minutes ignored, last punch counts
+  - ✔ statuses: none (never classified as absent/leave), checked in today, missing check-out on a past day
+  - ✔ lateness: salon schedule + grace; employee schedule overrides; off-days and no schedule never late
+  - ✔ corrections override the day, keep the original punches, need a reason, and are audited
+  - ✔ monthly totals: days with attendance, hours, late arrivals, missing check-outs
+  - ✔ CSV export: spreadsheet formulas in names cannot run
+- **fingerprint enrolment and punching (simulated reader)**
+  - ✔ attendance is off until the owner turns it on; status reveals no names
+  - ✔ consent must be recorded before enrolment
+  - ✔ guided enrolment: impressions must agree, then a confirming test scan; only then is anything stored
+  - ✔ a finger already enrolled for someone else is refused (and logged)
+  - ✔ punching: the right employee, check-in then check-out, duplicates, unknown and fake fingers
+  - ✔ punching works with nobody, an Admin or the Super Admin signed in, and never extends their idle timer
+  - ✔ the matching threshold can never be set below 40; a stricter threshold refuses weaker matches
+  - ✔ a deactivated employee cannot punch; their history stays
+  - ✔ removing a finger deletes its encrypted template and key; withdrawing consent removes all fingers
+  - ✔ responses and the Activity Log never contain fingerprint data
+- **attendance permissions**
+  - ✔ Admin sees only today's list: name, check-in, check-out, Present / Not checked in
+  - ✔ Admin cannot see reports, history, schedules or fingerprints, nor correct or export
+  - ✔ public punch route is rate-limited; reader events are logged at most once a minute
+- **backups and restoring (templates are never in backups)**
+  - ✔ restoring on the same computer keeps fingerprints; a removed fingerprint never comes back; leftovers can be removed
+  - ✔ restoring onto another computer: attendance history arrives, fingerprints need re-enrolment
+- **encrypted template store**
+  - ✔ one random key per finger; unreadable elsewhere; removal deletes template and key; damaged files are kept aside
+- **first-run setup**
+  - ✔ a fresh install has no accounts and no default credentials
+  - ✔ protected routes are refused before anyone signs in
+  - ✔ weak owner password is rejected
+  - ✔ setup creates the Super Admin, signs them in, and stores only a hash
+  - ✔ setup can never run a second time
+  - ✔ concurrent setup requests create exactly one owner
+  - ✔ setup rejects unexpected fields such as role
+- **login, lockout and sessions**
+  - ✔ wrong password and unknown user give the same generic error
+  - ✔ usernames are case-insensitive
+  - ✔ account locks after 5 failed attempts, even for the right password
+  - ✔ lock expires after the lockout period
+  - ✔ each window has its own session; logout ends only that one
+  - ✔ sessions expire after 30 idle minutes; background checks do not keep them alive
+  - ✔ activity keeps a session alive
+  - ✔ owner can change own password; old one stops working
+  - ✔ audit log never contains passwords
+- **role-based access control**
+  - ✔ Admin role holds no financial, account, settings or audit permissions
+  - ✔ Super Admin holds every permission
+  - ✔ unknown roles and unknown permissions grant nothing
+  - ✔ new Admin must change the temporary password before doing anything else
+  - ✔ Admin is refused on EVERY route that needs a permission Admin lacks
+  - ✔ Super Admin is allowed on every route
+  - ✔ Admin cannot promote themselves or anyone else
+  - ✔ even Super Admin cannot create or switch roles through the API
+  - ✔ Admin sees app version but not the database location
+  - ✔ the owner account cannot be deactivated or reset through account management
+- **Admin account management by Super Admin**
+  - ✔ create validates input and rejects duplicate usernames
+  - ✔ temporary passwords: 12 random characters, shown once, stored only as a hash, never logged
+  - ✔ linking to a staff profile: must exist and be unique
+  - ✔ deactivation signs the Admin out immediately and blocks login
+  - ✔ password reset unlocks, signs out, and forces a change at next login
+  - ✔ unlock clears a lockout
+  - ✔ the owner cannot deactivate themselves
+  - ✔ every account change is audited with the responsible user
+- **router safety**
+  - ✔ unknown channels are rejected
+  - ✔ a route without an explicit access level cannot be registered
+  - ✔ internal errors are hidden from the UI
+- **making backups**
+  - ✔ Back up now: a checked, self-contained copy with its manifest, recorded in the log
+  - ✔ status and list for the Backup & Restore page
+  - ✔ Verify finds a damaged backup and marks it as not usable
+  - ✔ a failed backup is reported, recorded and removes nothing
+- **retention (14 daily, 8 weekly, 12 monthly per location)**
+  - ✔ keeps exactly the newest per day / week / month and every protected backup
+  - ✔ never removes a just-restored backup, and never removes anything if no good backup would remain
+  - ✔ clean-up runs after each new backup, in each location, and is recorded
+- **external drive**
+  - ✔ choose a folder: marker written, newest backup copied, later backups copied and checked
+  - ✔ the drive gets another letter: Glamzone finds it again and says so
+  - ✔ drive not connected: backups still go to this computer; the owner is told
+  - ✔ Glamzone's own backups folder cannot be chosen as the external drive
+- **restore**
+  - ✔ restores the backup after password + RESTORE; signs everyone out; keeps this computer's identity
+  - ✔ every other request is refused while the database is being replaced
+  - ✔ closing Glamzone during a restore waits for it to finish, then makes the closing backup
+  - ✔ if anything fails after the swap, the previous database comes back unchanged
+  - ✔ a backup from another installation needs an extra confirmation; the identity stays
+  - ✔ damaged, foreign, newer-version and unknown files are refused before anything changes
+  - ✔ an older backup is upgraded after restoring
+  - ✔ an interrupted restore (power cut) puts the previous database back at the next start
+- **automatic backups**
+  - ✔ first start each day, closing, pre-update, and adopting the pre-upgrade copy
+- **pre-upgrade copies of older databases**
+  - ✔ a version 1 database without an owner yet is still kept as a backup
+  - ✔ a copy that fails its check is kept but not retried at every start
+- **before first-time setup**
+  - ✔ no automatic backups until the owner account exists (nothing to back up yet)
+- **access**
+  - ✔ every Backup & Restore route is Super Admin only; Admin is refused and recorded; no delete route
+- ✔ analytics.view: Super Admin only, and counted as a financial permission
+- ✔ every analytics route refuses an Admin
+- ✔ Visualise revenue and money received match Finance & Reports for the same period
+- ✔ drill-down: cash payments only
+- ✔ filters are validated
+- ✔ live-update domains: changes only, never reads
+- ✔ receipt logo: text header without artwork; fixed-size logo with it; owner can switch it off
+- **bug-fix phase**
+  - **dashboard outstanding payments**
+    - ✔ nothing outstanding at first
+    - ✔ unpaid and partly paid bills from several customers: one entry per bill, with services, products, amounts (owner)
+    - ✔ Admin sees the same bills and statuses, without any amount
+    - ✔ split payment on a partly paid bill keeps it listed until the balance reaches zero; then it disappears
+    - ✔ void bills are never counted; a voided payment brings the balance back
+    - ✔ walk-in retail sales are listed and open checkout as walk-in
+  - **global barcode scanner routes**
+    - ✔ scanner off: status is public; signed-out identification is refused
+    - ✔ sign-in screen: a scan identifies the product (quantities only) but cannot change stock
+    - ✔ unknown barcode: a clear not-found answer
+    - ✔ container: Move to In Use and Mark as Empty (whole numbers), recorded in history and the Activity Log
+    - ✔ pieces: Mark as Used with whole numbers only
+    - ✔ measured: Record Quantity Used with decimals
+    - ✔ scanning the same barcode twice identifies twice and changes nothing by itself
+    - ✔ the owner (Super Admin) can identify too; prices never appear in scan answers
+  - **employees receive stock**
+    - ✔ Admin can receive stock into an existing product: quantity, history, who and when
+    - ✔ average cost and stock value are preserved (the received quantity is valued at the current unit cost)
+    - ✔ invalid quantities, costs and owner-only settings are refused for Admin
+  - **thermal receipt page geometry**
+    - ✔ the page is exactly the 72 mm printable width — never 80 mm
+    - ✔ the page is as tall as the receipt, within the driver limits (60–3200 mm)
+    - ✔ the layout fills the page width without exceeding it (no clipping, no shrinking)
+    - ✔ long test receipt: every service, product, discount, split payment and the END marker
+    - ✔ test print routes: short and long variants go to the printer at 72 mm; Admin cannot use them
+- **container inventory**
+  - ✔ owner sets up the three tracking types; suggestions follow the category
+  - ✔ receive, move to In Use, mark Empty — quantities and costs (worked example)
+  - ✔ refusals: more than Available / In Use, wrong product type, part bottles
+  - ✔ retail sales take Available stock only; costs follow the average
+  - ✔ adjusting Available or In Use: reasons required, losses below gross profit, no salon-use bypass
+  - ✔ every rupee is counted exactly once: purchases = COGS + supplies + losses + stock value
+  - ✔ pieces and measured products: Mark as Used / Record quantity used
+  - ✔ the P&L includes empties as supplies and in-use losses below gross profit
+  - ✔ Admin sees Available / In Use / total and empty counts — never costs or values
+  - ✔ tracking type changes are guarded
+  - ✔ barcode lookup works whether automatic scanning is on or off; settings are owner-only
+  - ✔ database refuses invalid states even without the application
+- ✔ migration 006 keeps every stock movement, its id and every weighted-average figure
+- **visit corrections**
+  - ✔ Admin corrects own same-day visit: kept line keeps its price, staff/services/bill updated
+  - ✔ Super Admin reviews the correction and its effect on the bill
+  - ✔ correction history is append-only
+  - ✔ Admin cannot correct another user's visit
+  - ✔ Admin cannot correct a visit from a previous day
+  - ✔ once a payment exists only the Super Admin can correct; overpayment is refused; status re-derived
+  - ✔ the bill keeps its own tax rate and refuses to drop below an existing discount
+  - ✔ changing the customer moves the visit and its bill
+  - ✔ input validation
+  - ✔ cancelled visits cannot be corrected by anyone; Admin still cannot cancel
+  - ✔ Admin responses for history-bearing endpoints never contain financial fields
+- **weighted average costing**
+  - ✔ purchases at different costs are averaged; sales take the average
+  - ✔ rounding never accumulates: selling everything removes exactly the full value
+  - ✔ salon use is a service supply; damage/expiry/loss are losses; supplier returns have no profit effect
+  - ✔ a voided sale is excluded from COGS and restores exactly the cost it removed
+  - ✔ missing costs are provisional; entering them later recalculates history from that receipt on
+  - ✔ stock added by adjustment is valued at the average, or the default cost when none on hand
+  - ✔ valuation on the inventory screens uses weighted average; latest-cost estimate is separate
+- ✔ Pakistan local calendar helpers
+- ✔ parseMoney converts rupees to paisa exactly
+- ✔ parseMoney rejects invalid input
+- ✔ formatMoney
+- ✔ quantities support up to 3 decimals
+- ✔ lineTotal and taxFor round half-up to the paisa
+- **overtime after 9:15 PM (Pakistan time, 4:00 AM day start)**
+  - ✔ the owner’s table
+  - ✔ after midnight belongs to the same working day
+  - ✔ no check-out (missing) is never overtime; a late check-in counts from the check-in
+  - ✔ the threshold follows the owner setting
+- **development phase features**
+  - ✔ "No discounts": the owner can switch discounts off for an employee (UI and backend)
+  - ✔ customer history: newest first, services with staff, products, discount %, payments and receipts (owner)
+  - ✔ customer history for Admin: the same visits, no amounts, methods or receipts
+  - ✔ password reset email: a six-digit code (no link), which works once
+  - ✔ recovery key documents are only for the key just created
+- **discounts**
+  - ✔ every Admin (employee) may give up to 10% by default: 5% and 10% accepted, 10.01% refused by the backend
+  - ✔ Super Admin can authorise discounts above 10% (percentage and fixed); recorded as above the employee limit
+  - ✔ the owner sets a per-Admin limit; Admin gives a percentage within it and sees only the new amount due
+  - ✔ history is permanent and audited with before/after
+  - ✔ owner: fixed and percentage discounts, removal, and never below what is paid
+  - ✔ tax is calculated after the discount, at the bill’s own rate
+  - ✔ a percentage discount follows a visit correction; limits can be withdrawn
+- **first-run setup: sending account and email verification**
+  - ✔ nothing can be set up until the sending email account is connected and checked
+  - ✔ the owner account exists only after the emailed code is entered
+  - ✔ setup code: expires after 20 minutes, and 5 wrong codes cancel it
+  - ✔ setup validation still applies, and a failed email send creates nothing
+- **forgot password by email**
+  - ✔ same reply for registered and unknown addresses; only the registered one gets an email
+  - ✔ a reset changes ONLY the password: sessions end, recovery key and CNIC key stay, CNICs still open
+  - ✔ codes are single-use, expire after 20 minutes, and only the newest one works
+  - ✔ rate limits: 3 requests per 15 minutes; 5 wrong codes lock and cancel outstanding codes
+  - ✔ at most 5 reset emails per hour are sent (counted in the database)
+  - ✔ a reset clears a login lockout; email is unavailable when not set up (recovery key still works)
+  - ✔ changing the login password leaves the recovery key and CNIC key alone
+- **registered email, sending account, recovery-key file and links**
+  - ✔ changing the registered email: password + code to the new address; old address told; old codes cancelled
+  - ✔ owner can change the sending account (password + mail-server check) and send a test email; Admins cannot
+  - ✔ recovery-key file: only the current key can be saved; the file explains safe storage
+  - ✔ reset links from older emails: only glamzone://reset?token=… (or ?code=…) is accepted, and it is handed over once
+- **real SMTP path (nodemailer → local SMTP server)**
+  - ✔ connect account, verify setup email, reset password — all over real SMTP
+  - ✔ mail server unreachable: setup says so and creates nothing
+- **reset email delivery failure**
+  - ✔ same reply to the requester; the failure is recorded in the Activity Log
+- **expenses**
+  - ✔ default categories exist; inventory purchase categories are refused
+  - ✔ create an expense with optional details; validation
+  - ✔ editing requires a reason and keeps previous values, new values, user and time
+  - ✔ deleting needs a reason, keeps the record, and blocks further edits
+  - ✔ list filters: period, category, search, deleted; totals exclude deleted
+  - ✔ Admin has no access to any expense route
+- ✔ masking helpers
+- **final fixes through the real router**
+  - ✔ Super Admin sees full phone numbers everywhere
+  - ✔ Admin gets names, visits and history — phone numbers only masked
+  - ✔ Admin searches by phone digits — full, partial, any format — and gets the customer with the number masked
+  - ✔ direct IPC attempts by Admin cannot retrieve the full number
+  - ✔ Admin edits never wipe or reveal the stored number; a newly typed number replaces it
+  - ✔ price list: both roles see every active service with its current price; inactive ones are left out
+  - ✔ price list equals the billing configuration, and a new price shows at once
+  - ✔ price list is read-only: Admin still cannot change services or see other money
+- ✔ every non-public route refuses a window that is not signed in, and changes nothing
+- ✔ upgrading from every earlier schema version gives the fresh schema and passes the integrity checks
+- ✔ unexpected shutdown during writes: the database opens, is intact and holds only whole transactions
+- ✔ the Gmail App Password is never in the database, a backup or the installer
+- ✔ Database file opened by the app uses crash-safe settings
+- ✔ Admin never receives financial data from any route (except the checkout amount)
+- ✔ Portal renders into document.body
+- ✔ dialogs, the account menu and the drill-down drawer are rendered through <Portal>
+- ✔ account menu: fixed position from the button, follows resize/scroll, closes on outside click and Escape, keyboard navigation
+- ✔ layer order: page < top bar < account menu < dialogs < toasts < attendance < scanner pop-up
+- ✔ every full-window overlay is portalled or rendered at the app root
+- **idle timeout**
+  - ✔ default is 30 minutes, stored in the settings table
+  - ✔ only the owner can change it, and only to 10, 15, 30 or 60 minutes
+  - ✔ with 10 minutes: work keeps the session alive; 10 idle minutes end it, and the backend refuses everything
+  - ✔ background checks never extend the session; reported activity does
+  - ✔ a new value applies immediately to people already signed in
+  - ✔ the setting survives a restart (it lives in the database)
+- **inventory**
+  - ✔ Super Admin manages products; Admin cannot create, edit or delete
+  - ✔ the database refuses direct stock edits and non-zero opening stock
+  - ✔ Admin receives stock (quantities only); every line is a permanent movement
+  - ✔ receiving validation: positive quantities, 3 decimals, no duplicates, active products only
+  - ✔ supplier names are suggested from previous receipts
+  - ✔ Super Admin enters costs later; unit cost and valuation follow; Admin never sees them
+  - ✔ adjustments: add / remove / set-count, mandatory reason, before/after recorded
+  - ✔ low-stock and out-of-stock statuses
+  - ✔ retail sale: own bill, price snapshot, stock movement — all in one transaction
+  - ✔ sales are refused for non-retail, inactive or insufficient stock — and nothing is written
+  - ✔ Admin cannot re-read amounts after checkout
+  - ✔ voiding a sale (Super Admin) restores stock and voids the bill; once only
+  - ✔ a sale with payments cannot be voided
+  - ✔ deletion requires zero stock, never removes stock automatically, keeps history
+  - ✔ movement history filters and the ledger is permanent
+- **real SourceAFIS matcher helper**
+  - ✔ the bundled helper is the pinned engine at 700 ppi
+  - ✔ extract → template; identical images match far better than different ones; 1:N is ranked
+  - ✔ bad input is refused and the helper keeps working
+  - ✔ speed: extraction and 1:N against 120 templates stay well under a second once warm
+- ✔ without the matcher installed, the client says so clearly (no crash)
+- ✔ normalisation helpers
+- **Phase 4 operations**
+  - ✔ services: Super Admin sets prices; Admin never receives them
+  - ✔ Super Admin manages employee profiles; Admin sees active names and their services only
+  - ✔ customers: create, then duplicates are caught across phone formats and name variations
+  - ✔ duplicate check endpoint (live warnings) and unrelated names do not match
+  - ✔ search by partial name or by phone in any format
+  - ✔ Admin edits contact details; change is audited with before/after; Admin cannot delete
+  - ✔ Admin registers a visit with multiple services and per-service staff
+  - ✔ visit input is validated (no client-supplied prices, times, or unavailable items)
+  - ✔ later price changes never alter past visits; tax setting is applied to new bills
+  - ✔ visit history and filters
+  - ✔ cancelling a visit is Super Admin only and voids its bill
+  - ✔ deleting a customer (Super Admin) hides them but keeps history
+  - ✔ important changes are all audited
+  - ✔ NO response to an Admin ever contains financial fields
+  - ✔ Super Admin does receive the financial fields
+- ✔ hashes are salted scrypt and never contain the password
+- ✔ verifyPassword accepts only the right password
+- ✔ verifyPassword fails safely on malformed or foreign hashes
+- ✔ unicode passwords are normalised consistently
+- ✔ password policy
+- **payments and checkout**
+  - ✔ new visit returns only its own amount due; open bills list carries no amounts for Admin
+  - ✔ split payment (cash + card) in one collection, with change for cash
+  - ✔ partial payment across several bills of one customer is applied oldest first
+  - ✔ overpayment, advances and invalid tenders are refused
+  - ✔ bills of different customers cannot be combined; walk-in sales are paid one at a time
+  - ✔ void and cancelled bills cannot be paid
+  - ✔ Admin cannot see, void or correct collections; cannot correct a paid visit
+  - ✔ Super Admin voids a collection: bills become unpaid again, history kept
+  - ✔ Super Admin corrects a collection: original voided, new linked collection entered
+  - ✔ a failed correction leaves the original collection intact
+  - ✔ payments block voiding a sale and cancelling a visit until they are voided
+  - ✔ the owner cannot move a paid visit to another customer
+  - ✔ payment list, bill detail and outstanding report for the owner
+  - ✔ Admin dashboard counter is a count only
+- **customer receipts**
+  - ✔ no printer chosen yet: payment works, printing explains what to do
+  - ✔ combined service + product receipt with split payment: exact contents, no prices (when switched off), costs or tax
+  - ✔ item prices (default on): each service and product price, unit price, visit date; never costs
+  - ✔ partial payments: balance due, then "paid earlier" only when needed
+  - ✔ Admin can print only the payment just collected; history is owner-only
+  - ✔ printer failures never change the payment
+  - ✔ void and corrected collections reprint clearly
+  - ✔ walk-in product sale and measured quantities
+  - ✔ owner settings: header, footer, copies, width, automatic printing; test print and preview
+- ✔ recovery keys are 160-bit, well-formed and unique
+- **owner recovery**
+  - ✔ setup returns the key once; only a hash is stored; never in audit log
+  - ✔ auth:me never returns the key again
+  - ✔ a wrong key is refused and does not change the password
+  - ✔ works even when the owner is locked out; key is single-use and replaced
+  - ✔ weak new password is rejected before the key is checked
+  - ✔ only the owner can regenerate the key, and only with the current password
+  - ✔ repeated wrong keys are rate-limited
+  - ✔ recovery events are audited without the key
+- **financial reports**
+  - ✔ profit and loss for today matches the hand calculation
+  - ✔ money received by payment method excludes voided collections
+  - ✔ service, staff, retail, expense and inventory breakdowns
+  - ✔ a period without activity is all zeros; previous-month expenses are separated
+  - ✔ day / week / month buckets add up to the totals
+  - ✔ missing purchase costs make the report provisional until entered
+  - ✔ owner dashboard figures
+  - ✔ CSV export goes through the save dialog, is audited, and neutralises formulas
+  - ✔ Admin cannot reach any report
+- ✔ fresh database is migrated to the latest version
+- ✔ connection settings: WAL, foreign keys, full sync
+- ✔ default settings are seeded (PKR, tax off)
+- ✔ no business data is pre-seeded
+- ✔ reopening an up-to-date database applies nothing and makes no backup
+- ✔ foreign keys are enforced
+- ✔ audit_log is append-only and only accepts records linked to the fingerprint chain
+- ✔ stock ledger keeps product quantity consistent
+- ✔ payments are immutable except for voiding, and always belong to a receipt
+- ✔ discount history, expense history and expense categories are protected
+- ✔ bill totals must add up
+- ✔ customers may share a phone number
+- ✔ employees: new ones need a CNIC and job role; CNIC fields complete and unique; assignments checked
+- ✔ a staff profile can be linked to at most one login
+- ✔ database allows exactly one Super Admin and roles can never change
+- ✔ migration 002 backfills normalised customer keys for existing rows
+- ✔ migration 005 upgrades a Phase 5 database with existing stock history and unpaid bills
+- ✔ upgrading an older database takes a backup first
+- **CNIC format**
+  - ✔ 13 digits as XXXXX-XXXXXXX-X; dashes optional when typed; everything else refused
+- **employee profiles**
+  - ✔ a new employee needs full name, CNIC, job role and at least one service
+  - ✔ the CNIC is stored encrypted: not in the database file, not in the fingerprint, not in the log
+  - ✔ duplicate CNICs are refused (with or without dashes), on create and on correction
+  - ✔ Admins never receive CNIC information (not even masked or "missing") and cannot manage employees
+  - ✔ Show CNIC: Super Admin only, after the password; every view and failure is in the log (without the number)
+  - ✔ edits are recorded field by field; services added/removed by name; the CNIC is not touched by Edit
+  - ✔ job roles: add, rename, no duplicates; a role in use cannot be retired; retired roles are not offered
+- **employee logins and deactivation**
+  - ✔ an optional login for an employee: generated 12-character temporary password, changed at first sign-in
+  - ✔ deactivating an employee with an active login asks for confirmation, then disables the login and signs it out
+  - ✔ reactivating the employee does not re-enable the login; the owner enables it explicitly
+  - ✔ a login cannot be newly linked to a deactivated employee
+  - ✔ the owner-typed temporary password is not accepted anywhere
+- **visits: only employees assigned to the service**
+  - ✔ the Admin list tells the visit form who performs which service
+  - ✔ several services by different employees; each service keeps its own employee; unassigned refused
+  - ✔ corrections: a different employee must be assigned; an unchanged line keeps its employee after assignments change
+  - ✔ deactivated employees vanish from the lists but history keeps their names
+- **CNIC key: new installation, restart, and protection of the key**
+  - ✔ setting up Glamzone creates the CNIC key, sealed with the recovery key; nothing readable is stored
+  - ✔ after a restart this computer opens the key by itself (no recovery key needed)
+  - ✔ a copied key file is useless on another computer (Windows protection)
+  - ✔ a new recovery key reseals the CNIC key: the old key no longer opens it, the new one does
+- **CNIC key: restoring a backup on another computer**
+  - ✔ after the restore CNIC access is locked; masked numbers still show; nothing can be revealed or added
+  - ✔ wrong recovery keys are refused and recorded
+  - ✔ the owner's recovery key (from computer A) unlocks CNIC access on computer B, and it stays unlocked
+- **CNIC key: unlock route, owner password recovery and a lost recovery key**
+  - ✔ five wrong recovery keys block unlocking for a while, even with the right key
+  - ✔ the unlock route opens CNIC access with the right recovery key and records it
+  - ✔ forgotten owner password on the new computer: the recovery key also unlocks CNICs and moves them to the new key
+  - ✔ recovery key lost: a NEW CNIC key is started for new entries; nothing is deleted; the earlier CNICs come back with the earlier key
+- **CNIC key: backups made before a recovery-key change stay recoverable**
+  - ✔ an older backup on another computer names the recovery key it needs; today’s key alone does not open it
+  - ✔ unlock with a newer backup + today’s recovery key (the wrong key for that backup is refused)
+  - ✔ the recovery key in use when the backup was made also opens it directly
+  - ✔ on the computer that made it, an older backup opens by itself
+  - ✔ a backup of a different salon cannot unlock this data
+- **correcting a wrongly entered CNIC**
+  - ✔ needs the Super Admin password; a wrong password is refused and recorded
+  - ✔ format, same number, another employee’s number and a missing CNIC are refused
+  - ✔ the corrected CNIC is stored encrypted and shown; the log says it was corrected, never the numbers
+- **service assignments: employee form and service form edit the same assignments**
+  - ✔ a new service can be created with its employees; the employee profiles show it
+  - ✔ changing the service updates the employees, and changing the employee updates the service
+  - ✔ an active employee is never left without services; deactivated employees cannot be newly assigned
+- **upgrading an existing installation (schema 10 → 11)**
+  - ✔ designations become job roles; existing active employees get every active service; history untouched
+  - ✔ the owner is asked for a new recovery key; until then CNICs cannot be stored
+- **Activity Log descriptions**
+  - ✔ staff, job-role and CNIC events read as plain English, and never contain a CNIC
+- **visit products**
+  - ✔ owner manages the service catalogue; Admin sees only active services, never prices
+  - ✔ one visit: four services with different stylists plus two products — one transaction, two linked bills
+  - ✔ Admin never receives the product sale total, service prices or product prices for a visit
+  - ✔ product problems roll back the whole visit — nothing is written
+  - ✔ combined checkout: both bills are offered and paid together in one receipt
+  - ✔ reports count services and products exactly once
+  - ✔ later price changes never change past bills
+  - ✔ Admin visit corrections cannot change products or move a visit with products to another customer
+  - ✔ cancelling a visit voids its unpaid product sale and restores stock — together
+  - ✔ database rules for visit-linked sales
+- **Visualise figures match the records (independent cross-check)**
+  - ✔ the test data really contains the edge cases
+  - ✔ KPIs and every widget equal the records: 6 periods × all filters
+  - ✔ drill-down: the records behind each segment add up to it (with and without filters)
+  - ✔ attendance, overtime and attendance rate equal the Attendance module
+  - ✔ comparison periods: the figures are that period’s own, never invented
+  - ✔ Finance & Reports and Visualise agree on revenue, money received and stock value
+  - ✔ cancelled visits and voided receipts are never counted
+  - ✔ Admin cannot read any of it
